@@ -11,7 +11,7 @@ There is no compile step. `install.mjs` does this, in order:
 3. Backs up the original `app.asar` (and `Info.plist` on macOS) to `~/.zalo-glass-backup/<version>/`. If the current asar is not yet patched (fresh install or Zalo auto-updated), the backup is refreshed. If it is already patched, the backup is kept.
 4. Builds the patched asar **from the backup**, never from the already-patched file. This is why re-running is idempotent.
 5. Concatenates CSS and JS (see `architecture.md`) and writes them, plus injected `<link>`/`<script>` tags, into the asar through `asar.mjs`.
-6. macOS only: updates `ElectronAsarIntegrity` in `Info.plist` with the new header hash and re-signs the app ad hoc (`codesign --force --deep --sign -`). Skipping this makes macOS refuse to launch Zalo.
+6. macOS only: updates `ElectronAsarIntegrity` in `Info.plist` with the new header hash and re-signs the app with the self-signed "Lucent Local" cert from `mac-cert.sh` when it exists (stable code identity, so macOS keeps Zalo's permissions and Focus allow-list), else ad hoc (`codesign --sign -`). Skipping this makes macOS refuse to launch Zalo.
 7. Reopens Zalo (macOS: `open`; others: prints "Mở lại Zalo.").
 
 ## Commands

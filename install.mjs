@@ -54,7 +54,9 @@ const quit = () => {
   for (let i = 0; i < 20 && pids().length; i++) sleep(500);
   stop("SIGKILL"); sleep(500);
 };
-const resign = () => { if (MAC) { const r = spawnSync("codesign", ["--force", "--deep", "--sign", "-", z.app], { encoding: "utf8" }); if (r.status) console.error(r.stderr); } };
+// Có chứng chỉ tự ký "Lucent Local" (mac-cert.sh) thì ký bằng nó: danh tính code giữ nguyên giữa các lần cài nên macOS không reset quyền/Focus của Zalo. Không có → ký ad hoc ("-").
+const SIGN = process.env.ZG_SIGN || "Lucent Local";
+const resign = () => { if (MAC) { const id = spawnSync("security", ["find-certificate", "-c", SIGN], { stdio: "ignore" }).status === 0 ? SIGN : "-"; const r = spawnSync("codesign", ["--force", "--deep", "--sign", id, z.app], { encoding: "utf8" }); if (r.status) console.error(r.stderr); } };
 const open = () => { if (MAC) spawnSync("open", [z.app]); else console.log("Mở lại Zalo."); };
 
 // Zalo Windows 26.12+ bật fuse kiểm tra toàn vẹn asar (hash header + từng file nằm trong Zalo.exe): sửa app.asar thì Zalo thoát ngay khi khởi động,
