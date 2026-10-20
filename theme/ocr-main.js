@@ -45,6 +45,22 @@ try {
         done("{}"); const { app } = require("electron"); setTimeout(() => { app.relaunch(); app.exit(0); }, 200);
         return;
       }
+      if (u.pathname === "/update") { // macOS: GET → {cur, pending} (gói zip Zalo đã tải mới hơn bản đang chạy); POST → chạy update.sh ở repo (đường dẫn do install.mjs lưu ở ~/.zalo-glass/repo)
+        if (!MAC) return fail(501, "chỉ macOS");
+        const num = (s) => (s.match(/\d+(?:\.\d+)+/) || ["0"])[0].split(".").map(Number);
+        const gt = (a, b) => { for (let i = 0; i < Math.max(a.length, b.length); i++) { const d = (a[i] || 0) - (b[i] || 0); if (d) return d > 0; } return false; };
+        let zip = ""; try { for (const f of fs.readdirSync(path.join(os.homedir(), "Library/Application Support/ZaloData/media/update"))) if (f.endsWith(".zip") && (!zip || gt(num(f), num(zip)))) zip = f; } catch {}
+        return execFile("/usr/bin/defaults", ["read", path.resolve(process.execPath, "../../Info.plist"), "CFBundleShortVersionString"], (e, out) => {
+          const cur = (out || "").trim(), pending = zip && gt(num(zip), num(cur)) ? num(zip).join(".") : "";
+          if (req.method !== "POST") return done(JSON.stringify({ cur, pending }));
+          try {
+            const sh = path.join(fs.readFileSync(path.join(DIR, "repo"), "utf8").trim(), "update.sh"), log = fs.openSync(path.join(DIR, "update.log"), "w");
+            if (!pending || !fs.existsSync(sh)) return fail(404, "không có bản để cập nhật");
+            require("child_process").spawn("/bin/bash", [sh], { detached: true, stdio: ["ignore", log, log] }).unref(); // detached để sống sau khi Zalo thoát
+            done("{}"); setTimeout(() => require("electron").app.exit(0), 500); // tiến trình con của Zalo không kill được Zalo (đã thử: pkill/kill -9 đều không tác dụng) nên Zalo tự thoát
+          } catch { fail(500, "chưa biết đường dẫn repo"); }
+        });
+      }
       if (u.pathname === "/drag") { // kéo file ra ngoài (drag-main.js); không nhận đường dẫn từ request, chỉ tên file
         const D = globalThis.__zgDrag;
         if (!D) return fail(501, "no drag");

@@ -208,7 +208,7 @@ Sau khi cài, bấm nút con mắt ở thanh bên để chọn theme và các tu
 
 Khi Zalo tự cập nhật, bản vá bị ghi đè. Chạy lại script cài đặt để áp dụng lại.
 
-**macOS, cập nhật Zalo:** Zalo vẫn tự tải bản mới nhưng không tự cài được (app đã bị ký lại nên bị từ chối). Khi Zalo báo có bản mới, chạy `./update.sh`: script lấy gói zip Zalo đã tải, kiểm tra chữ ký VNG, thay `/Applications/Zalo.app` (bản cũ vào Thùng rác) rồi chạy lại `install.sh`. Có thể đưa file zip khác: `./update.sh <file.zip>`.
+**macOS, cập nhật Zalo:** Zalo vẫn tự tải bản mới nhưng không tự cài được (app đã bị ký lại nên bị từ chối). Khi Zalo báo có bản mới, chạy `./update.sh`: script lấy gói zip Zalo đã tải, kiểm tra chữ ký VNG, thay `/Applications/Zalo.app` (bản cũ vào Thùng rác) rồi chạy lại `install.sh`. Có thể đưa file zip khác: `./update.sh <file.zip>`. Cũng có thể bấm **Kiểm tra cập nhật** trong menu bánh răng của Zalo (macOS): nếu Zalo đã tải gói mới hơn thì hỏi rồi tự chạy `update.sh`; đường dẫn repo được `install.sh` lưu vào `~/.zalo-glass/repo` (di chuyển repo thì chạy lại `install.sh`). Nhật ký ở `~/.zalo-glass/update.log`.
 
 **macOS, nên làm một lần:** mỗi lần cài, Zalo bị ký lại ad hoc nên danh tính code đổi, macOS hỏi lại quyền (thư mục, micro…) và danh sách cho phép của Focus không còn khớp (thông báo bị im lặng). Chạy `./mac-cert.sh` để tạo chứng chỉ tự ký `Lucent Local` trong login keychain; từ lần cài sau `install.sh` ký bằng nó nên danh tính giữ nguyên. Lần đầu có thể phải cấp lại quyền và thêm lại Zalo vào Focus, sau đó không bị reset nữa. Lần đầu ký, macOS có thể hỏi quyền dùng khoá: chọn Always Allow.
 
@@ -228,7 +228,7 @@ powershell -ExecutionPolicy Bypass -File uninstall.ps1
 |---|---|
 | `ZALO_APP` | Thư mục cài Zalo, nếu không nằm ở vị trí mặc định. |
 | `ZG_SIGN` | Tên chứng chỉ ký Zalo trên macOS. Mặc định `Lucent Local` (tạo bằng `mac-cert.sh`); không có thì ký ad hoc. |
-| `GLASS_JS` | Danh sách module JS được nạp. Mặc định `"blur album keys ocr pet meet drag translate live noti"`. Bỏ một tên khỏi danh sách để tắt tính năng tương ứng. Module `templates` luôn được nạp trước. |
+| `GLASS_JS` | Danh sách module JS được nạp. Mặc định `"blur album keys ocr pet meet drag translate live noti upd"`. Bỏ một tên khỏi danh sách để tắt tính năng tương ứng. Module `templates` luôn được nạp trước. |
 | `GLASS_TRANSPARENT=1` | Cửa sổ trong suốt. Chỉ macOS, thử nghiệm. |
 
 Ví dụ, chỉ cài theme và tính năng che nội dung:

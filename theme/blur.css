@@ -225,3 +225,12 @@ body:not(.dark) .topic-board-details { background-color: rgba(255, 255, 255, .72
 #zg-menu label.zg-note { display: block; min-height: 0; padding: 0 8px 8px 40px; font-size: 12px; line-height: 1.4; cursor: default; color: var(--text-secondary); }
 #zg-menu label.zg-note:hover { background: none; }
 #zg-menu label.zg-note[hidden] { display: none; }
+
+/* hộp thoại nhỏ của upd.js (kiểm tra cập nhật), cùng kiểu .zg-dlg */
+.zg-upd-dlg { position: fixed; inset: 0; z-index: 99999; display: flex; align-items: center; justify-content: center; background: var(--curtain); }
+.zg-upd-dlg > div { width: 360px; max-width: calc(100vw - 32px); padding: 20px 24px 16px; border-radius: 16px; color: var(--text-primary); font-size: 14px; background: #fafafe; box-shadow: 0 8px 32px rgba(0, 0, 0, .25); }
+body.dark .zg-upd-dlg > div { background: #22262b; }
+.zg-upd-dlg p { margin: 0 0 16px; line-height: 1.5; }
+.zg-upd-dlg footer { display: flex; justify-content: flex-end; gap: 8px; }
+.zg-upd-dlg button { padding: 6px 16px; border: 1px solid var(--border); border-radius: 8px; font: inherit; cursor: pointer; color: var(--text-primary); background: transparent; }
+.zg-upd-dlg button:first-child { border-color: transparent; color: #fff; background: var(--zg-primary, #0068ff); }
