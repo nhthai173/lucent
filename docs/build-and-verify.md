@@ -57,7 +57,7 @@ If DevTools can be opened for the Zalo window in your environment it helps for i
 
 ## Things that look like bugs but are not
 
-- Zalo auto-update overwrites the patch. The user just runs `install.sh` again.
+- Zalo auto-update overwrites the patch. The user just runs `install.sh` again. On macOS the in-app update cannot install over a re-signed app (ShipIt rejects the signature), so `update.sh` takes the zip Zalo already downloaded, verifies the VNG signature, swaps `/Applications/Zalo.app` and runs `install.sh`. Tried and rejected: ZaDark-style unpacked-folder `app.asar` without re-signing; Gatekeeper reports "damaged" on relaunch (macOS 27, even with App Management granted).
 - Changing a file in `theme/` has no effect until `install.sh` is run again.
 - A leftover chunk of old file data stays inside the asar after each patch (`asar.mjs`, `ponytail:` comment). The asar grows by tens of KB. Intentional.
 - The first install prints "Đã backup bản gốc vào …"; later runs do not. Intentional.
