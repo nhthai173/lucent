@@ -57,11 +57,20 @@ const quit = () => {
 const resign = () => { if (MAC) { const r = spawnSync("codesign", ["--force", "--deep", "--sign", "-", z.app], { encoding: "utf8" }); if (r.status) console.error(r.stderr); } };
 const open = () => { if (MAC) spawnSync("open", [z.app]); else console.log("Mở lại Zalo."); };
 
+// Zalo Windows 26.12+ bật fuse kiểm tra toàn vẹn asar (hash header + từng file nằm trong Zalo.exe): sửa app.asar thì Zalo thoát ngay khi khởi động,
+// sửa Zalo.exe thì Smart App Control chặn (mất chữ ký). Lối thoát: file JS trong app.asar.unpacked không bị kiểm → móc vào đó để chạy ~/.zalo-glass/main.js (theme/inject-main.js chèn CSS/JS vào cửa sổ).
+const GUARD = WIN && fs.readFileSync(path.join(path.dirname(z.res), "Zalo.exe")).includes('"file":"resources\\\\app.asar"');
+const UNP = path.join(z.res, "app.asar.unpacked/native/nativelibs"), UBAK = path.join(BACKUP, "unpacked");
+// ponytail: móc vào nhiều file vì chưa biết file nào main process nạp sớm nhất; hook chỉ chạy một lần (globalThis.__zgHook). Thu gọn lại khi đã biết.
+const HOOKS = ["index.js", "win-utils/index.js", "file-utils/index.js", "zfile/index.js", "sqlite3/index.js", "os-sys-info/index.js", "z-attest/index.js", "zimage/index.js"];
+const hookBak = (h) => path.join(UBAK, h.replace("/", "_"));
+
 quit();
 
 if (UNINSTALL) {
   if (!fs.existsSync(path.join(BACKUP, "app.asar"))) die(`Không có backup cho Zalo ${z.key} (${BACKUP})`);
   fs.copyFileSync(path.join(BACKUP, "app.asar"), ASAR);
+  if (GUARD) for (const h of HOOKS) if (fs.existsSync(hookBak(h))) fs.copyFileSync(hookBak(h), path.join(UNP, h));
   if (MAC) fs.copyFileSync(path.join(BACKUP, "Info.plist"), z.plist);
   resign(); console.log("Đã gỡ theme."); open(); process.exit(0);
 }
@@ -95,6 +104,14 @@ else if (spawnSync("tesseract", ["--version"], { stdio: "ignore" }).status !== 0
 
 // cửa sổ trong suốt (thử nghiệm, chỉ macOS, mặc định tắt): GLASS_TRANSPARENT=1
 const pre = read("opts-main.js") + "\n" + read("translate-main.js") + "\n" + read("ocr-main.js") + "\n" + read("drag-main.js") + "\n" + (MAC && process.env.GLASS_TRANSPARENT === "1" ? read("vibrancy.js") + "\n" : "");
+if (GUARD) {
+  if (patched(ASAR)) fs.copyFileSync(path.join(BACKUP, "app.asar"), ASAR); // asar bị bản Lucent cũ patch thì trả về nguyên bản
+  const R = path.join(STATE, "zalo-glass");
+  fs.writeFileSync(R + "-theme.css", themeCss); fs.writeFileSync(R + ".css", css); fs.writeFileSync(R + ".js", js); fs.writeFileSync(path.join(STATE, "main.js"), pre + "\n" + read("inject-main.js"));
+  fs.mkdirSync(UBAK, { recursive: true });
+  const hook = `\n;if(process.type==="browser"&&!globalThis.__zgHook){globalThis.__zgHook=1;try{require(${JSON.stringify(path.join(STATE, "main.js"))})}catch(e){}}\n`;
+  for (const h of HOOKS) { const f = path.join(UNP, h); if (!fs.existsSync(hookBak(h))) fs.copyFileSync(f, hookBak(h)); fs.writeFileSync(f, fs.readFileSync(hookBak(h), "utf8") + hook); }
+}
 const edits = { "pc-dist/zalo-glass-theme.css": () => themeCss, "pc-dist/zalo-glass.css": () => css, "pc-dist/zalo-glass.js": () => js, "bootstrap.js": (b) => pre + b, "pc-dist/index.html": inject };
 // Zalo có sẵn FPS monitor (chunk lazy) chạy 2 vòng requestAnimationFrame ~100 lần/giây khi cờ enable_fps_monitor bật → compositor/GPU không bao giờ ngủ. Đổi tên cờ để nó luôn tắt.
 // Lỗi của Zalo: className thanh nav ghép `(showChat?" show-chat":"")+(update?"show-update-btn":"")` thiếu dấu cách → khi có nút cập nhật, "show-chat" thành "show-chatshow-update-btn" và ở chế độ hẹp bấm hội thoại không mở được chat. Thêm dấu cách + thêm showChat vào deps của useMemo.
@@ -104,7 +121,7 @@ const navFix = (t) => t.replace(/\(([a-z])\?"show-update-btn":""\)\+\(([a-z])\?"
 edits["pc-dist/lazy/*.js"] = (b) => { if (!b) return false; let t = b.toString(); if (t.includes("enable_fps_monitor")) t = t.replace(/\.(enable_fps_monitor(?:_v2)?|enable_for_staging_account)/g, ".zg_off_$1"); t = actFix(navFix(t)); return t !== b.toString() && t; };
 edits["pc-dist/compact-app-pc.*.js"] = (b) => { if (!b) return false; const t = navFix(b.toString()); return t !== b.toString() && t; };
 edits["pc-dist/popup-viewer.html"] = inject; // bản Zalo không có file này thì bỏ qua
-const hash = patchAsar(path.join(BACKUP, "app.asar"), ASAR, edits); // luôn build từ backup
+const hash = GUARD ? "" : patchAsar(path.join(BACKUP, "app.asar"), ASAR, edits); // luôn build từ backup
 if (MAC) { // ElectronAsarIntegrity = sha256 của chuỗi JSON header trong asar
   execFileSync("/usr/libexec/PlistBuddy", ["-c", `Set :ElectronAsarIntegrity:Resources/app.asar:hash ${hash}`, z.plist]);
   resign();

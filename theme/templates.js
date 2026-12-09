@@ -392,7 +392,7 @@
   const keys = [...new Set(Object.values(THEMES).flatMap((t) => Object.keys(t.vars)))];
   const apply = () => {
     const s = load(), t = THEMES[s.theme] || THEMES.glass, root = document.documentElement.style;
-    const lk = document.querySelector('link[href="zalo-glass-theme.css"]'); if (lk) lk.disabled = !!t.native;
+    const lk = document.querySelector('link[href="zalo-glass-theme.css"],[data-zg-theme]'); if (lk) lk.disabled = !!t.native;
     keys.forEach((k) => root.removeProperty(k));
     Object.entries(t.vars).forEach(([k, v]) => root.setProperty(k, v));
     // Chromium của Electron 22 chưa có color-mix() → tính sẵn các sắc độ của --zg-primary (d = pha đen, l = pha trắng; số = % giữ lại màu gốc)

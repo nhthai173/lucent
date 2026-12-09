@@ -252,6 +252,7 @@ Commit theo [Conventional Commits](https://www.conventionalcommits.org/) (`feat:
 
 ## Lưu ý
 
+- Zalo Windows 26.12 trở lên bật kiểm tra toàn vẹn `app.asar` nên không sửa asar được. `install.ps1` tự chuyển sang móc vào file JS trong `app.asar.unpacked` và chèn theme lúc trang tải. Hạn chế: chưa có bản vá FPS monitor và sửa lỗi thông báo khi Zalo không focus (chỉ có ở cách patch asar).
 - Đã kiểm tra trên macOS và Windows. Đường dẫn cài Zalo trên Linux chưa được kiểm chứng, nếu không tìm thấy thì đặt `ZALO_APP`.
 - OCR và dịch trên macOS cần Xcode Command Line Tools để biên dịch `ocr.swift`, `translate.swift`. OCR trên Linux cần `tesseract` và `tesseract-ocr-vie`.
 - Bản cập nhật của Zalo có thể đổi tên class và làm lệch một số selector. Khi gặp lỗi, hãy mở issue kèm phiên bản Zalo và ảnh chụp.
