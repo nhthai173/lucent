@@ -24,7 +24,7 @@
     ["OCR trên ảnh", I.img, [["ocr", "Quét chữ khi xem ảnh"]]], // mặc định bật; ocr.js (viewer) đọc class zg-ocr-off
     ["Giao diện", I.theme, "@theme"], // select template theme / pet (templates.js)
     ["Pet", I.pet, [["pet", "Hiện pet"], ["petbig", "Phóng to pet khi đang che"]]], // Hiện pet mặc định bật, Phóng to mặc định tắt; pet.js đọc class zg-pet-off / zg-pet-big
-  ];
+  ].filter((g) => !(window.__zgNoOcr && g[0] === "OCR trên ảnh")); // Zalo macOS 26.12+ đã có OCR gốc
   const OPTS = GROUPS.flatMap(([, , o]) => (Array.isArray(o) ? o : o === "album" || o === "tr" ? [[o]] : [])), PET = ["pet", "petbig", "album", "tr", "ocr"], isOn = (k) => (k === "pet" || k === "ocr" ? st[k] !== false : !!st[k]); // "pet" và "ocr" mặc định bật
   const selVal = (k) => (st[k] === true ? "1" : st[k] || ""); // album lưu boolean, tr lưu mã ngôn ngữ
   const svg = (extra) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>${extra}</svg>`;

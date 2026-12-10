@@ -110,6 +110,8 @@ Trình xem ảnh tự nhận dạng chữ khi mở ảnh. Chữ nằm đúng v�
 
 Engine theo hệ điều hành: macOS dùng Vision, Windows dùng `ocr.ps1` (Windows.Media.Ocr), Linux dùng `tesseract`.
 
+Zalo macOS từ 26.12 đã có sẵn tính năng sao chép chữ từ ảnh, nên trên bản đó Lucent không nạp module `ocr` và ẩn mục OCR trong menu.
+
 <p align="center"><img src="docs/img/ocr.jpg" alt="Bôi đen chữ trực tiếp trên ảnh trong trình xem ảnh" width="820"></p>
 
 ### Dịch tin nhắn

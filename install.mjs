@@ -90,7 +90,9 @@ const dark = (f) => read(f).replace(/^body \{/gm, "body.dark {");
 // tách 2 file: theme (đổi màu Zalo, templates.js tắt được để về giao diện Zalo gốc) và tính năng (menu, pet, OCR, dịch…, luôn bật)
 const themeCss = [dark("dark-base.css"), dark("glass.css"), read("glass-light.css"), process.env.GLASS_TRANSPARENT === "1" && MAC ? read("transparent.css") : ""].join("\n");
 const css = ["blur", "album", "ocr", "pet", "translate"].map((n) => read(n + ".css")).join("\n");
-const js = ["templates", ...(process.env.GLASS_JS || "blur album keys ocr pet meet drag translate live noti upd").split(/\s+/)].map((j) => read(j + ".js")).join("\n");
+// Zalo macOS từ 26.12 có sẵn "sao chép chữ từ ảnh" nên bỏ OCR của Lucent (module ocr + mục menu, blur.js đọc __zgNoOcr)
+const NOOCR = MAC && z.key.split(".").map(Number).reduce((r, n, i) => r || (i < 2 ? Math.sign(n - [26, 12][i]) : 0), 0) >= 0;
+const js = (NOOCR ? "window.__zgNoOcr=1;\n" : "") + ["templates", ...(process.env.GLASS_JS || "blur album keys " + (NOOCR ? "" : "ocr ") + "pet meet drag translate live noti upd").split(/\s+/)].map((j) => read(j + ".js")).join("\n");
 // connect-src thêm 127.0.0.1:47831 cho OCR (ocr-main.js)
 const inject = (b) => b && b.toString().replace("</head>", '<link rel="stylesheet" href="zalo-glass-theme.css"><link rel="stylesheet" href="zalo-glass.css"><script src="zalo-glass.js" defer></script></head>').replace("connect-src 'self'", "connect-src 'self' http://127.0.0.1:47831");
 
