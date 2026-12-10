@@ -109,8 +109,8 @@ if (GUARD) {
   const R = path.join(STATE, "zalo-glass");
   fs.writeFileSync(R + "-theme.css", themeCss); fs.writeFileSync(R + ".css", css); fs.writeFileSync(R + ".js", js); fs.writeFileSync(path.join(STATE, "main.js"), pre + "\n" + read("inject-main.js"));
   fs.mkdirSync(UBAK, { recursive: true });
-  const hook = `\n;if(process.type==="browser"&&!globalThis.__zgHook){globalThis.__zgHook=1;try{require(${JSON.stringify(path.join(STATE, "main.js"))})}catch(e){}}\n`;
-  for (const h of HOOKS) { const f = path.join(UNP, h); if (!fs.existsSync(hookBak(h))) fs.copyFileSync(f, hookBak(h)); fs.writeFileSync(f, fs.readFileSync(hookBak(h), "utf8") + hook); }
+  const hook = `\n;if(process.type==="browser"&&!globalThis.__zgHook){globalThis.__zgHook=1;try{require(${JSON.stringify(path.join(STATE, "main.js"))})}catch(e){try{require("fs").appendFileSync(require("os").tmpdir()+"/zalo-glass.log","hook: "+e.stack+"\\n")}catch{}}}\n`;
+  for (const h of HOOKS) { const f = path.join(UNP, h); if (!fs.existsSync(f)) continue; /* bản Zalo không có file này */ if (!fs.existsSync(hookBak(h))) fs.copyFileSync(f, hookBak(h)); fs.writeFileSync(f, fs.readFileSync(hookBak(h), "utf8") + hook); }
 }
 const edits = { "pc-dist/zalo-glass-theme.css": () => themeCss, "pc-dist/zalo-glass.css": () => css, "pc-dist/zalo-glass.js": () => js, "bootstrap.js": (b) => pre + b, "pc-dist/index.html": inject };
 // Zalo có sẵn FPS monitor (chunk lazy) chạy 2 vòng requestAnimationFrame ~100 lần/giây khi cờ enable_fps_monitor bật → compositor/GPU không bao giờ ngủ. Đổi tên cờ để nó luôn tắt.
