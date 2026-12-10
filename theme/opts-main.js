@@ -47,7 +47,6 @@ try {
   const Orig = electron.BrowserWindow;
   class Win extends Orig {
     constructor(o = {}) {
-      if (cfg.throttle) o = { ...o, webPreferences: { ...o.webPreferences, backgroundThrottling: true } };
       super(o);
     }
     setOverlayIcon(img, desc) { // Zalo gọi hàm này với số tin chưa đọc; tăng mà đang không focus thì nháy taskbar
@@ -55,6 +54,7 @@ try {
       super.setOverlayIcon(img, desc); if (up) this.flashFrame(true);
     }
     loadURL(u, ...r) {
+      if (cfg.throttle && !/popup-viewer/.test(u)) this.webContents.setBackgroundThrottling(true); // bỏ qua viewer ảnh: Zalo 26.12 mở nó ẩn rồi không vẽ nếu bị throttle
       if (/znotification\.html/.test(u)) { // popup thông báo tự vẽ của Zalo (Windows < 10): chặn/ẩn gói noti-create trước khi tới cửa sổ
         const send = this.webContents.send.bind(this.webContents);
         this.webContents.send = (ch, d, ...a) => { const c = read(); if (ch === "noti-create" && c.noNoti) return; return send(ch, ch === "noti-create" && c.hideNoti && d ? { ...d, ...HIDDEN, icon: "" } : d, ...a); };
