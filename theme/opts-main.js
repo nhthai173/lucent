@@ -20,7 +20,7 @@ try {
   globalThis.__zgCfg = { DEF, read, set: (k, v) => { if (!(k in DEF)) return read(); const c = { ...read(), [k]: typeof DEF[k] === "number" ? Math.max(0, Math.min(1440, Math.round(+v) || 0)) : !!v }; fs.mkdirSync(path.dirname(FILE), { recursive: true }); fs.writeFileSync(FILE, JSON.stringify(c, null, 2)); return c; } };
 
   const electron = require("electron"), sw = electron.app.commandLine;
-  if (cfg.ram) { sw.appendSwitch("num-raster-threads", "2"); sw.appendSwitch("js-flags", "--max-old-space-size=512"); } // ponytail: 512MB đủ cho renderer ~160MB; tăng nếu thấy Zalo crash khi mở nhóm rất lớn
+  if (cfg.ram) sw.appendSwitch("num-raster-threads", "2"); // không đặt js-flags: Zalo 26.12+ từ chối khởi động khi có cờ đó
 
   // process giả cho ZaloCap/ZaloCall: nuốt mọi thứ Zalo ghi vào stdin, không bao giờ báo "ready"
   const fake = () => Object.assign(new EventEmitter(), { pid: undefined, kill() {}, stdout: new PassThrough(), stderr: new PassThrough(),

@@ -161,7 +161,7 @@ Các tuỳ chọn này nằm trong bảng tuỳ chọn, lưu ở `~/.zalo-glass/
 
 | Tuỳ chọn | Tác dụng |
 |---|---|
-| Giảm RAM | Giới hạn bộ nhớ của renderer và số luồng vẽ. |
+| Giảm RAM | Giảm số luồng vẽ (Zalo 26.12 trở lên không cho giới hạn bộ nhớ renderer). |
 | Tắt tự cập nhật | Zalo không tự kiểm tra bản mới. |
 | Giảm tải khi ẩn / thu nhỏ | Cửa sổ ẩn hoặc thu nhỏ chạy chậm lại. |
 | Hoãn nạp cửa sổ thông báo | Cửa sổ thông báo riêng của Zalo (Windows, Linux) chỉ nạp khi cần, nên thông báo đầu tiên có thể trễ hoặc trống. Không nên bật trên Windows và Linux; macOS dùng thông báo hệ thống nên gần như không ảnh hưởng. |
