@@ -44,6 +44,13 @@ try {
     show() { if (read().noNoti) return; return super.show(); }
   }
 
+  let mainWin; // cửa sổ chính (đã bật throttle)
+  // Zalo 26.12 ẩn cửa sổ chính khi mở viewer ảnh, mà viewer chờ cửa sổ chính gửi dữ liệu → bị throttle thì viewer trống tới khi mở Mission Control; gỡ throttle trong lúc viewer mở
+  if (cfg.throttle) electron.app.on("browser-window-created", (_e, w) => w.webContents.on("dom-ready", () => {
+    if (!mainWin || w === mainWin || !/popup-viewer/.test(w.webContents.getURL())) return;
+    mainWin.webContents.setBackgroundThrottling(false);
+    w.once("closed", () => { try { mainWin.webContents.setBackgroundThrottling(true); } catch {} });
+  }));
   const Orig = electron.BrowserWindow;
   class Win extends Orig {
     constructor(o = {}) {
@@ -54,7 +61,7 @@ try {
       super.setOverlayIcon(img, desc); if (up) this.flashFrame(true);
     }
     loadURL(u, ...r) {
-      if (cfg.throttle && !/popup-viewer/.test(u)) this.webContents.setBackgroundThrottling(true); // bỏ qua viewer ảnh: Zalo 26.12 mở nó ẩn rồi không vẽ nếu bị throttle
+      if (cfg.throttle && /pc-dist\/index\.html/.test(u)) { this.webContents.setBackgroundThrottling(true); mainWin = this; } // chỉ cửa sổ chính: cửa sổ khác (viewer ảnh...) bị throttle thì Zalo 26.12 không vẽ lại khi hiện ra, phải mở Mission Control mới thấy
       if (/znotification\.html/.test(u)) { // popup thông báo tự vẽ của Zalo (Windows < 10): chặn/ẩn gói noti-create trước khi tới cửa sổ
         const send = this.webContents.send.bind(this.webContents);
         this.webContents.send = (ch, d, ...a) => { const c = read(); if (ch === "noti-create" && c.noNoti) return; return send(ch, ch === "noti-create" && c.hideNoti && d ? { ...d, ...HIDDEN, icon: "" } : d, ...a); };
