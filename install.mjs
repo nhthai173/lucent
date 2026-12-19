@@ -137,4 +137,4 @@ if (WIN) { // shortcut Start Menu cần AUMID thì toast mới hiện (xem theme
   if (r.status) console.error("Không gắn được AUMID cho shortcut Zalo:", r.stderr || r.stdout); else if (r.stdout.trim() === "set") console.log("Đã gắn AppUserModelID com.vng.zalo vào shortcut Zalo (thông báo Windows).");
 }
 
-console.log("Xong."); open();
+console.log("Xong (Lucent " + read("../VERSION").trim() + ")."); open();

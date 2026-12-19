@@ -2,6 +2,10 @@
 
 Lucent: a glassmorphism theme for the Zalo desktop app (macOS, Windows, Linux). "Build" = patch Zalo's `app.asar` by injecting `theme/*` into it. No compile step, no `package.json`, no dependencies, no test suite. Source comments, UI strings, pet quotes and `README.md` are Vietnamese; this file and `docs/` are English.
 
+## Versioning
+
+SemVer. The version lives only in `VERSION`. `CHANGELOG.md` (Vietnamese, [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)) has a `[Chưa phát hành]` section on top; add a line there for every user-visible change in the same commit. To release: rename that section to the new version and date, add a fresh empty `[Chưa phát hành]`, write the new number into `VERSION`, commit `chore: release vX.Y.Z`, then `git tag vX.Y.Z` and push the tag. Bump minor for features, patch for fixes only, major when a stored id or install flow breaks.
+
 ## Commands
 
 ```bash
