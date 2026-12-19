@@ -217,6 +217,11 @@ body.zg-hide-cmsg #chatViewContainer:not(:hover) [id^="bb_msg_id"]:not(.zg-msg-f
 body.zg-hide-cmsg #chatViewContainer:not(:hover) [id^="bb_msg_id"]:not(.zg-msg-focus) z-instant { opacity: 0 !important; }
 /* dòng hệ thống ("Bạn đã ghim tin nhắn…", thêm thành viên…): ẩn hẳn, giữ chỗ */
 body.zg-hide-cmsg #chatViewContainer:not(:hover) .message-info { visibility: hidden !important; }
+/* thông báo nhóm ("X đã rời khỏi nhóm", "được thêm vào nhóm"…): không nằm trong bb_msg_id nên che riêng; bỏ nền viên thuốc, giữ chỗ */
+body.zg-hide-cmsg #chatViewContainer:not(:hover) .event-message, body.zg-hide-cmsg #chatViewContainer:not(:hover) .event-message * { visibility: hidden !important; background: transparent !important; box-shadow: none !important; }
+/* sticker tự tạo từ ảnh (iPhone): giữ chỗ như sticker thường */
+body.zg-hide-cimg #chatViewContainer:not(:hover) [id^="bb_msg_id"]:not(.zg-msg-focus) .no-border-photo-sticker-message-content-wrapper { background: var(--zg-skel); border-radius: 12px; box-shadow: var(--shadow-bubble); }
+body.zg-hide-cimg #chatViewContainer:not(:hover) [id^="bb_msg_id"]:not(.zg-msg-focus) .no-border-photo-sticker-message-content-wrapper * { visibility: hidden !important; }
 /* tin ghim: thumbnail + chữ ở thanh ghim và danh sách ghim mở rộng (cả dòng tiêu đề) */
 body.zg-hide-cmsg #chatViewContainer:not(:hover) :is(.chat-group-topic__item, .topic-board-details) * { visibility: hidden !important; }
 /* danh sách ghim mở rộng đè lên khung chat: nền kính + blur để không lộ tin phía sau */
@@ -234,3 +239,14 @@ body.dark .zg-upd-dlg > div { background: #22262b; }
 .zg-upd-dlg footer { display: flex; justify-content: flex-end; gap: 8px; }
 .zg-upd-dlg button { padding: 6px 16px; border: 1px solid var(--border); border-radius: 8px; font: inherit; cursor: pointer; color: var(--text-primary); background: transparent; }
 .zg-upd-dlg button:first-child { border-color: transparent; color: #fff; background: var(--zg-primary, #0068ff); }
+
+/* kết quả tìm kiếm: tin nhắn (nội dung / người gửi / avatar), rê chuột vào dòng thì hiện */
+body.zg-hide-msg :is(.search-message__item__content, .search-msg-item .st-message) { font-size: 0 !important; }
+body.zg-hide-msg :is(.search-message__item__content, .search-msg-item .st-message)::after { content: "••••••••"; font-size: 14px; letter-spacing: 1px; color: var(--text-secondary); }
+body.zg-hide-name :is(.search-message__item__sender, .search-msg-item .st-name) { font-size: 0 !important; }
+body.zg-hide-name :is(.search-message__item__sender, .search-msg-item .st-name)::after { content: "••••••••"; font-size: 14px; letter-spacing: 1px; color: var(--text-secondary); }
+body.zg-hide-avatar :is(.search-message__item__thumb, .search-msg-item) .zavatar > * { visibility: hidden; }
+body.zg-hide-msg :is(.search-message__item, .search-msg-item):hover :is(.search-message__item__content, .st-message),
+body.zg-hide-name :is(.search-message__item, .search-msg-item):hover :is(.search-message__item__sender, .st-name) { font-size: revert !important; }
+body.zg-hide-msg :is(.search-message__item, .search-msg-item):hover :is(.search-message__item__content, .st-message)::after,
+body.zg-hide-name :is(.search-message__item, .search-msg-item):hover :is(.search-message__item__sender, .st-name)::after { content: none; }

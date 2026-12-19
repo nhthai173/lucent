@@ -90,8 +90,8 @@ const dark = (f) => read(f).replace(/^body \{/gm, "body.dark {");
 // tách 2 file: theme (đổi màu Zalo, templates.js tắt được để về giao diện Zalo gốc) và tính năng (menu, pet, OCR, dịch…, luôn bật)
 const themeCss = [dark("dark-base.css"), dark("glass.css"), read("glass-light.css"), process.env.GLASS_TRANSPARENT === "1" && MAC ? read("transparent.css") : ""].join("\n");
 const css = ["blur", "album", "ocr", "pet", "translate"].map((n) => read(n + ".css")).join("\n");
-// Zalo macOS từ 26.12 có sẵn "sao chép chữ từ ảnh" nên bỏ OCR của Lucent (module ocr + mục menu, blur.js đọc __zgNoOcr)
-const NOOCR = MAC && z.key.split(".").map(Number).reduce((r, n, i) => r || (i < 2 ? Math.sign(n - [26, 12][i]) : 0), 0) >= 0;
+// Zalo từ 26.12 (mọi OS) có sẵn "sao chép chữ từ ảnh" nên bỏ OCR của Lucent (module ocr + mục menu, blur.js đọc __zgNoOcr); bản cũ hơn vẫn cài
+const NOOCR = (([a, b] = (z.key.match(/(\d+)\.(\d+)/) || []).slice(1).map(Number)) => a > 26 || (a === 26 && b >= 12))();
 const js = (NOOCR ? "window.__zgNoOcr=1;\n" : "") + ["templates", ...(process.env.GLASS_JS || "blur album keys " + (NOOCR ? "" : "ocr ") + "pet meet drag translate live noti upd").split(/\s+/)].map((j) => read(j + ".js")).join("\n");
 // connect-src thêm 127.0.0.1:47831 cho OCR (ocr-main.js)
 const inject = (b) => b && b.toString().replace("</head>", '<link rel="stylesheet" href="zalo-glass-theme.css"><link rel="stylesheet" href="zalo-glass.css"><script src="zalo-glass.js" defer></script></head>').replace("connect-src 'self'", "connect-src 'self' http://127.0.0.1:47831");
@@ -101,10 +101,10 @@ fs.mkdirSync(STATE, { recursive: true });
 if (MAC) fs.writeFileSync(path.join(STATE, "repo"), HERE); // upd.js → /update chạy update.sh ở đây
 if (MAC) {
   const bin = path.join(STATE, "ocr"), swift = path.join(T, "ocr.swift");
-  if (!fs.existsSync(bin) || fs.statSync(swift).mtimeMs > fs.statSync(bin).mtimeMs) if (run("swiftc", ["-O", swift, "-o", bin]).status) console.error("Không biên dịch được ocr.swift (cần Xcode Command Line Tools) — bỏ qua OCR");
+  if (!NOOCR) if (!fs.existsSync(bin) || fs.statSync(swift).mtimeMs > fs.statSync(bin).mtimeMs) if (run("swiftc", ["-O", swift, "-o", bin]).status) console.error("Không biên dịch được ocr.swift (cần Xcode Command Line Tools) — bỏ qua OCR");
   const tbin = path.join(STATE, "translate"), tswift = path.join(T, "translate.swift"); // dịch local (translate.swift), cần macOS 26+
   if (!fs.existsSync(tbin) || fs.statSync(tswift).mtimeMs > fs.statSync(tbin).mtimeMs) if (run("swiftc", ["-O", tswift, "-o", tbin]).status) console.error("Không biên dịch được translate.swift — bỏ qua dịch tin nhắn");
-} else if (WIN) fs.copyFileSync(path.join(T, "ocr.ps1"), path.join(STATE, "ocr.ps1"));
+} else if (NOOCR) {} else if (WIN) fs.copyFileSync(path.join(T, "ocr.ps1"), path.join(STATE, "ocr.ps1"));
 else if (spawnSync("tesseract", ["--version"], { stdio: "ignore" }).status !== 0) console.error("Chưa có tesseract — OCR sẽ báo không khả dụng (cài tesseract + tesseract-ocr-vie)");
 
 // cửa sổ trong suốt (thử nghiệm, chỉ macOS, mặc định tắt): GLASS_TRANSPARENT=1
